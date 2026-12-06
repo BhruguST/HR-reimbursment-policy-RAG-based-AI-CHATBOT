@@ -1,0 +1,21 @@
+# Dated price table. Every reported number must carry price_date.
+# ASSUMPTION: illustrative prices (INR per 1M tokens). Replace with real vendor prices before final report.
+price_date: 2026-12-06
+usd_inr: 85.0
+models:
+  mock-large:   {in_per_m: 250.0, out_per_m: 1000.0}   # stand-in for a large model (offline dev)
+  mock-small:   {in_per_m: 12.0,  out_per_m: 50.0}     # stand-in for a small model
+  gemini/gemini-2.5-flash: {in_per_m: 25.0, out_per_m: 210.0}
+  gemini/gemini-2.5-pro:   {in_per_m: 105.0, out_per_m: 840.0}
+embedding:
+  local-hash: {per_m: 0.0}
+  local-bge-small: {per_m: 0.0}
+# Compute allocation for local components (INR per second of CPU) - assumption
+compute:
+  inr_per_cpu_second: 0.0005
+# Infra allocation inputs
+infra:
+  monthly_inr: 3000.0
+  expected_monthly_queries: 10000
+ingestion:
+  expected_lifetime_queries: 50000

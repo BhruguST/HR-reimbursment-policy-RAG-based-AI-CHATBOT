@@ -1,0 +1,15 @@
+# Target stack (used when Docker is available). Dev currently runs on SQLite via src/hrassist.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_PASSWORD: hr, POSTGRES_DB: hr, POSTGRES_USER: hr}
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+  n8n:
+    image: n8nio/n8n
+    ports: ["5678:5678"]
+  grafana:
+    image: grafana/grafana
+    ports: ["3000:3000"]

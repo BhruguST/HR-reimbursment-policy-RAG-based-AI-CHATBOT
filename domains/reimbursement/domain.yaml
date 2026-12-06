@@ -1,0 +1,6 @@
+name: reimbursement
+description: Employee expense reimbursement (travel, hotel, meals, conveyance, entertainment)
+keywords: [reimburse, claim, expense, hotel, flight, meal, travel, cab, allowance, advance, receipt]
+sensitivity: internal
+model: any            # payroll-like domains set: local_only
+policy_files: [policy_v1.0.md]

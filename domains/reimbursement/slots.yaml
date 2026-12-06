@@ -1,0 +1,6 @@
+slots:
+  grade:     {type: enum, values: [L1, L2, L3, L4, L5]}
+  category:  {type: enum, values: [hotel, meals, air, train, car, conveyance, entertainment, deadline, approval, advance]}
+  city_tier: {type: enum, values: [metro, tier2, other]}
+  amount:    {type: number}
+  nights:    {type: integer}

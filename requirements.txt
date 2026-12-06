@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+numpy
+pyyaml
+tiktoken
+litellm
+# optional / later steps
+# sentence-transformers   (bge-small local embeddings)
+# redis, psycopg[binary]  (docker stack)
+# presidio-analyzer       (guardrails)
