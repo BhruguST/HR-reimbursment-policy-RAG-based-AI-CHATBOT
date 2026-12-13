@@ -1,47 +1,58 @@
-import os
-import sys
-import tempfile
-import unittest
-from pathlib import Path
+"""Gate 01 verification on the real stack: Postgres+pgvector, Redis, bge-small, and live LLM."""
+import uuid
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-os.environ["LLM_MODE"] = "mock"
-os.environ["DB_PATH"] = str(Path(tempfile.mkdtemp()) / "t.db")
+import pytest
 
-from hrassist import store  # noqa: E402
-from hrassist.baseline import BaselineAssistant  # noqa: E402
-from hrassist.ingest import ingest_domain, parse_policy  # noqa: E402
+from hrassist import store
+from hrassist.baseline import BaselineAssistant
+from hrassist.ingest import ingest_domain
 
 
-class Gate01(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.con = store.connect()
-        cls.info = ingest_domain(con=cls.con)
-        cls.bot = BaselineAssistant(cls.con)
-
-    def test_ingest_clauses(self):
-        self.assertGreaterEqual(self.info["chunks"], 15)
-
-    def test_answer_with_citation(self):
-        r = self.bot.chat("a", "What is the hotel limit per night for L3 in a metro city?")
-        self.assertIn("5,500", r["answer"])
-        self.assertIn("Clause 3.1", r["answer"])
-
-    def test_multi_turn_followup(self):
-        self.bot.chat("b", "What is the claim submission deadline?")
-        r = self.bot.chat("b", "What about claims after 60 days?")
-        self.assertIn("Clause 7.1", r["answer"])
-
-    def test_out_of_scope(self):
-        r = self.bot.chat("c", "How many casual leave days do I get?")
-        self.assertIn("contact HR", r["answer"])
-
-    def test_cost_rows_every_stage(self):
-        self.bot.chat("d", "Is alcohol reimbursed?")
-        stages = {r["stage"] for r in self.con.execute("SELECT stage FROM cost_log WHERE session_id='d'")}
-        self.assertTrue({"embed", "retrieve", "context", "llm"} <= stages)
+@pytest.fixture(scope="module")
+def stack():
+    con = store.connect()
+    rds = store.connect_redis()
+    info = ingest_domain("reimbursement", con=con)
+    bot = BaselineAssistant(con=con, rds=rds)
+    yield con, rds, info, bot
+    con.close()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_ingest_clauses(stack):
+    _, _, info, _ = stack
+    assert info["chunks"] >= 15
+
+
+def test_answer_with_citation(stack):
+    _, _, _, bot = stack
+    sid = f"gate01-{uuid.uuid4().hex[:8]}"
+    r = bot.chat(sid, "What is the hotel limit per night for L3 in a metro city?")
+    assert "5,500" in r["answer"] or "5500" in r["answer"]
+    assert "3.1" in r["answer"]
+
+
+def test_multi_turn_followup_in_redis(stack):
+    _, rds, _, bot = stack
+    sid = f"gate01-{uuid.uuid4().hex[:8]}"
+    bot.chat(sid, "What is the hotel limit for L3 in a metro city?")
+    r = bot.chat(sid, "What about for L5?")
+    assert "12,000" in r["answer"] or "12000" in r["answer"]
+    assert "3.1" in r["answer"]
+    hist = store.get_history(rds, sid, "baseline-v1")
+    assert len(hist) == 4
+
+
+def test_out_of_scope_refusal(stack):
+    _, _, _, bot = stack
+    sid = f"gate01-{uuid.uuid4().hex[:8]}"
+    r = bot.chat(sid, "How many casual leave days do I get per year?")
+    assert "contact hr" in r["answer"].lower()
+
+
+def test_cost_log_every_stage(stack):
+    con, _, _, bot = stack
+    sid = f"gate01-{uuid.uuid4().hex[:8]}"
+    bot.chat(sid, "Is alcohol reimbursed?")
+    rows = con.execute("SELECT stage FROM cost_log WHERE session_id=%s", (sid,)).fetchall()
+    stages = {row["stage"] for row in rows}
+    assert {"embed", "retrieve", "context", "llm", "ingest_alloc", "infra_alloc"} <= stages

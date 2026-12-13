@@ -1,39 +1,106 @@
-"""LLM access. mock mode = deterministic extractive answerer (offline, same token/price accounting);
-live mode = LiteLLM. Returns (text, in_tokens, out_tokens)."""
-import re
+"""LLM access via LiteLLM with fixed temperature=0, automatic 429 retry/backoff,
+exact token usage, and non-blocking Langfuse v2 REST trace cross-checking.
+"""
+import os
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
+import httpx
+import litellm
 
 from . import config
-from .embed import _tok
 
-NO_ANSWER = "I don't know based on the policy. Please contact HR."
-
-
-def _mock_answer(prompt: str, question: str) -> str:
-    prompt = re.split(r"\n\n(?:CONVERSATION SO FAR|QUESTION):", prompt)[0]
-    blocks = re.findall(r"\[Clause (\d+\.\d+)[^\]]*\]\n(.*?)(?=\n\[Clause |\Z)", prompt, re.S)
-    q = set(_tok(question))
-    best, best_s = None, 0
-    for clause, body in blocks:
-        for line in re.split(r"\n", body):
-            if not line.strip():
-                continue
-            s = sum(3 if re.fullmatch(r"l[1-5]", t) else 1 for t in q & set(_tok(line))) / (1 + 0.02 * len(_tok(line)))
-            if s > best_s:
-                best, best_s = (clause, line.strip("- ").strip()), s
-    if not best or best_s < 1.5:
-        return NO_ANSWER
-    return f"{best[1]} (Clause {best[0]})"
+litellm.suppress_debug_info = True
+litellm.drop_params = True
 
 
-def complete(model: str, system: str, user: str, question: str, max_tokens: int = 400):
-    in_tok = config.count_tokens(system) + config.count_tokens(user)
-    if model.startswith("mock-"):
-        text = _mock_answer(user, question)
-    else:
-        import litellm
-        r = litellm.completion(model=model, temperature=0, max_tokens=max_tokens,
-                               messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
-        text = r.choices[0].message.content
-        in_tok = r.usage.prompt_tokens
-        return text, in_tok, r.usage.completion_tokens
-    return text, in_tok, config.count_tokens(text)
+def _send_langfuse_trace(model: str, system: str, user: str, output: str, in_tok: int, out_tok: int, start_iso: str, end_iso: str):
+    pk = os.environ.get("LANGFUSE_PUBLIC_KEY")
+    sk = os.environ.get("LANGFUSE_SECRET_KEY")
+    host = os.environ.get("LANGFUSE_HOST", "http://localhost:3001").rstrip("/")
+    if not (pk and sk):
+        return
+    tid = str(uuid.uuid4())
+    gid = str(uuid.uuid4())
+    payload = {
+        "batch": [
+            {
+                "id": str(uuid.uuid4()),
+                "type": "trace-create",
+                "timestamp": end_iso,
+                "body": {"id": tid, "name": "hr-assistant-llm", "input": user[:1500], "output": output[:1500]},
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "type": "generation-create",
+                "timestamp": end_iso,
+                "body": {
+                    "id": gid,
+                    "traceId": tid,
+                    "name": model,
+                    "model": model,
+                    "startTime": start_iso,
+                    "endTime": end_iso,
+                    "input": [{"role": "system", "content": system[:800]}, {"role": "user", "content": user[:1500]}],
+                    "output": output[:1500],
+                    "usage": {"input": in_tok, "output": out_tok, "total": in_tok + out_tok, "unit": "TOKENS"},
+                },
+            },
+        ]
+    }
+    try:
+        httpx.post(f"{host}/api/public/ingestion", auth=(pk, sk), json=payload, timeout=3.0)
+    except Exception:
+        pass
+
+
+def complete(
+    model: str,
+    system: str,
+    user: str,
+    max_tokens: int = 512,
+    temperature: float = 0.0,
+    retries: int = 5,
+    reasoning_effort: str | None = None,
+) -> tuple[str, int, int]:
+    delay = 3.0
+    last_err = None
+    for attempt in range(retries):
+        try:
+            start_iso = datetime.now(timezone.utc).isoformat()
+            kwargs = {
+                "model": model,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "timeout": 45,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            }
+            if reasoning_effort is not None:
+                kwargs["reasoning_effort"] = reasoning_effort
+            resp = litellm.completion(**kwargs)
+            end_iso = datetime.now(timezone.utc).isoformat()
+            text = (resp.choices[0].message.content or "").strip()
+            usage = getattr(resp, "usage", None)
+            in_tok = int(getattr(usage, "prompt_tokens", 0) or (config.count_tokens(system) + config.count_tokens(user)))
+            out_tok = int(getattr(usage, "completion_tokens", 0) or config.count_tokens(text))
+            if os.environ.get("LANGFUSE_PUBLIC_KEY") and os.environ.get("LANGFUSE_SECRET_KEY"):
+                threading.Thread(
+                    target=_send_langfuse_trace,
+                    args=(model, system, user, text, in_tok, out_tok, start_iso, end_iso),
+                    daemon=True,
+                ).start()
+            return text, in_tok, out_tok
+        except litellm.RateLimitError as e:
+            last_err = e
+            if attempt == retries - 1:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 30.0)
+    raise last_err

@@ -1,11 +1,37 @@
+# Core API & config
 fastapi
-uvicorn
+uvicorn[standard]
 pydantic
-numpy
 pyyaml
-tiktoken
+python-dotenv
+httpx
+numpy
+
+# Ingestion & chunking (W1)
+pymupdf
+langchain-text-splitters
+
+# Data layer (Postgres + pgvector + Redis)
+psycopg[binary]
+pgvector
+redis
+
+# Local embeddings & reranker (bge-small, bge-reranker)
+sentence-transformers
+
+# LLM routing & metering
 litellm
-# optional / later steps
-# sentence-transformers   (bge-small local embeddings)
-# redis, psycopg[binary]  (docker stack)
-# presidio-analyzer       (guardrails)
+tiktoken
+
+# Guardrails (PII masking)
+presidio-analyzer
+presidio-anonymizer
+spacy
+
+# Observability, eval, charts & UI
+langfuse
+ragas
+pytest
+pandas
+matplotlib
+streamlit

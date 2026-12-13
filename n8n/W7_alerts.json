@@ -1,0 +1,82 @@
+{
+  "id": "galentW7Alrt0007",
+  "name": "W7 Cost & Accuracy Alerts",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [120, 300],
+      "parameters": {
+        "rule": {"interval": [{"field": "minutes", "minutesInterval": 5}]}
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Poll FastAPI /metrics/alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [380, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/metrics/alerts"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Threshold Breached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [640, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.alert_triggered }}",
+              "rightValue": true,
+              "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Format Alert (Connect Slack / Telegram)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [920, 200],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "m1", "name": "alert_message", "value": "={{ 'HR Assistant Alert: ' + ($json.alerts || []).join(' | ') }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "All Gates Healthy",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [920, 400],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every 5 Minutes": {"main": [[{"node": "Poll FastAPI /metrics/alerts", "type": "main", "index": 0}]]},
+    "Poll FastAPI /metrics/alerts": {"main": [[{"node": "Threshold Breached?", "type": "main", "index": 0}]]},
+    "Threshold Breached?": {
+      "main": [
+        [{"node": "Format Alert (Connect Slack / Telegram)", "type": "main", "index": 0}],
+        [{"node": "All Gates Healthy", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

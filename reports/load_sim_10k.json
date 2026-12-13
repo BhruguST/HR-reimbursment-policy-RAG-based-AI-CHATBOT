@@ -1,0 +1,173 @@
+{
+  "price_date": "2026-12-07",
+  "modeled_projection": true,
+  "n_queries": 10000,
+  "measured_opt_var_from_eval": 0.0002037392,
+  "baseline_var_per_query_inr": 0.019989801724137935,
+  "optimised_var_per_query_inr": 0.0003297782359913807,
+  "variable_savings_pct": 98.35026759873675,
+  "local_estimate_memo_per_query_inr": {
+    "baseline": 7.754355603500355e-05,
+    "optimised": 0.000611126077586207,
+    "excluded_from_all_in": true
+  },
+  "modeled_assumptions": {
+    "zipf_alpha": 1.25,
+    "n_templates": 200,
+    "template_split": "60% rule-eligible / 30% cacheable FAQ / 10% complex (20% Tier 3 escalation)",
+    "unit_direct_costs_inr": {
+      "baseline_turn": 0.019989801724137935,
+      "tier0_rule": 0.0,
+      "tier1_cache": 0.0,
+      "tier2_small_llm": 0.0056773875,
+      "tier2_source": "measured_opt-6-full_llm_avg",
+      "tier3_large_llm": 0.011956862068965516,
+      "tier3_source": "measured_opt-2-retrieval_llm_avg"
+    },
+    "infra_monthly_inr": 3000.0,
+    "infra_includes_local_compute": true,
+    "ingest_one_time_direct_inr": 0.30731325,
+    "ingest_source": "measured_reimbursement_v1.1_pdf_upload",
+    "expected_lifetime_queries": 50000
+  },
+  "tier_distribution_pct": {
+    "tier0": 80.55,
+    "tier1": 14.67,
+    "tier2": 3.85,
+    "tier3": 0.93
+  },
+  "curve": [
+    {
+      "queries": 50,
+      "baseline_var_per_query": 0.019989801724137918,
+      "optimised_var_per_query": 0.00045419099999999995,
+      "tier0_plus_tier1_pct": 0.92
+    },
+    {
+      "queries": 100,
+      "baseline_var_per_query": 0.01998980172413796,
+      "optimised_var_per_query": 0.0006365543663793104,
+      "tier0_plus_tier1_pct": 0.91
+    },
+    {
+      "queries": 250,
+      "baseline_var_per_query": 0.019989801724137893,
+      "optimised_var_per_query": 0.0006024900413793104,
+      "tier0_plus_tier1_pct": 0.916
+    },
+    {
+      "queries": 500,
+      "baseline_var_per_query": 0.0199898017241379,
+      "optimised_var_per_query": 0.0006126406422413792,
+      "tier0_plus_tier1_pct": 0.912
+    },
+    {
+      "queries": 1000,
+      "baseline_var_per_query": 0.01998980172413782,
+      "optimised_var_per_query": 0.0005005556702586212,
+      "tier0_plus_tier1_pct": 0.924
+    },
+    {
+      "queries": 2000,
+      "baseline_var_per_query": 0.019989801724137245,
+      "optimised_var_per_query": 0.00045259892004310417,
+      "tier0_plus_tier1_pct": 0.933
+    },
+    {
+      "queries": 4000,
+      "baseline_var_per_query": 0.019989801724136957,
+      "optimised_var_per_query": 0.0003941046546336219,
+      "tier0_plus_tier1_pct": 0.94275
+    },
+    {
+      "queries": 6000,
+      "baseline_var_per_query": 0.01998980172413686,
+      "optimised_var_per_query": 0.00036285039978448407,
+      "tier0_plus_tier1_pct": 0.9473333333333334
+    },
+    {
+      "queries": 8000,
+      "baseline_var_per_query": 0.019989801724136814,
+      "optimised_var_per_query": 0.0003392663427801738,
+      "tier0_plus_tier1_pct": 0.95075
+    },
+    {
+      "queries": 10000,
+      "baseline_var_per_query": 0.019989801724136787,
+      "optimised_var_per_query": 0.0003297782359913807,
+      "tier0_plus_tier1_pct": 0.9522
+    }
+  ],
+  "breakeven": [
+    {
+      "monthly_queries": 1000,
+      "fixed_infra_per_query_inr": 3.0,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 3.019989801724138,
+      "optimised_all_in_inr": 3.0003359245009915,
+      "monthly_var_savings_inr": 19.660023488146553
+    },
+    {
+      "monthly_queries": 2500,
+      "fixed_infra_per_query_inr": 1.2,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 1.219989801724138,
+      "optimised_all_in_inr": 1.2003359245009915,
+      "monthly_var_savings_inr": 49.15005872036638
+    },
+    {
+      "monthly_queries": 5000,
+      "fixed_infra_per_query_inr": 0.6,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 0.6199898017241379,
+      "optimised_all_in_inr": 0.6003359245009913,
+      "monthly_var_savings_inr": 98.30011744073276
+    },
+    {
+      "monthly_queries": 10000,
+      "fixed_infra_per_query_inr": 0.3,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 0.31998980172413793,
+      "optimised_all_in_inr": 0.3003359245009914,
+      "monthly_var_savings_inr": 196.60023488146552
+    },
+    {
+      "monthly_queries": 25000,
+      "fixed_infra_per_query_inr": 0.12,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 0.13998980172413794,
+      "optimised_all_in_inr": 0.12033592450099138,
+      "monthly_var_savings_inr": 491.5005872036638
+    },
+    {
+      "monthly_queries": 50000,
+      "fixed_infra_per_query_inr": 0.06,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 0.07998980172413793,
+      "optimised_all_in_inr": 0.06033592450099138,
+      "monthly_var_savings_inr": 983.0011744073277
+    },
+    {
+      "monthly_queries": 100000,
+      "fixed_infra_per_query_inr": 0.03,
+      "amortized_ingest_per_query_inr": 6.146265e-06,
+      "baseline_var_inr": 0.019989801724137935,
+      "optimised_var_inr": 0.0003297782359913807,
+      "baseline_all_in_inr": 0.04998980172413793,
+      "optimised_all_in_inr": 0.03033592450099138,
+      "monthly_var_savings_inr": 1966.0023488146553
+    }
+  ]
+}

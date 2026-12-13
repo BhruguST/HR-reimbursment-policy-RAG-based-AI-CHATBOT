@@ -1,21 +1,55 @@
 # Dated price table. Every reported number must carry price_date.
-# ASSUMPTION: illustrative prices (INR per 1M tokens). Replace with real vendor prices before final report.
-price_date: 2026-12-06
+# Prices in INR per 1M tokens (converted at usd_inr below from published vendor list prices).
+price_date: "2026-12-07"
 usd_inr: 85.0
+
 models:
-  mock-large:   {in_per_m: 250.0, out_per_m: 1000.0}   # stand-in for a large model (offline dev)
-  mock-small:   {in_per_m: 12.0,  out_per_m: 50.0}     # stand-in for a small model
-  gemini/gemini-2.5-flash: {in_per_m: 25.0, out_per_m: 210.0}
-  gemini/gemini-2.5-pro:   {in_per_m: 105.0, out_per_m: 840.0}
+  # Large tier (Baseline & Tier 3 escalation)
+  groq/openai/gpt-oss-120b:
+    in_per_m: 12.75      # $0.15 / 1M input
+    out_per_m: 51.00     # $0.60 / 1M output
+  gemini/gemini-3.5-flash:
+    in_per_m: 25.50      # $0.30 / 1M input
+    out_per_m: 212.50    # $2.50 / 1M output
+
+  # Small tier (Tier 2 & fallback slot extraction)
+  groq/openai/gpt-oss-20b:
+    in_per_m: 6.38       # $0.075 / 1M input
+    out_per_m: 25.50     # $0.30 / 1M output
+
+  # Cross-family Judge (Qwen family, distinct from OpenAI GPT-OSS generator)
+  groq/qwen/qwen3.8-27b:
+    in_per_m: 8.50       # $0.10 / 1M input
+    out_per_m: 25.50     # $0.30 / 1M output
+
 embedding:
-  local-hash: {per_m: 0.0}
-  local-bge-small: {per_m: 0.0}
-# Compute allocation for local components (INR per second of CPU) - assumption
+  local-bge-small:
+    per_m: 0.0
+    hosted: false
+
+reranker:
+  local-bge-reranker:
+    per_search: 0.0
+    hosted: false
+
+# Local variable-cost estimate rate (assumed, not an actual cloud/utility invoice).
+# New runs measure Python process CPU time (time.process_time()); historical runs prior to
+# CPU-time instrumentation logged elapsed wall time (time.perf_counter()) as a proxy.
 compute:
   inr_per_cpu_second: 0.0005
-# Infra allocation inputs
+  basis: "assumed"
+
+# Allocated fixed infrastructure (assumed monthly hosting allocation, not actual billing).
+# includes_local_compute=true means self-hosted CPU work (embed, retrieve, rerank, cache,
+# guardrails) runs inside this fixed allocation and is reported separately as a local
+# estimate (memo) rather than added on top of infra_alloc in all-in cost (prevents double counting).
 infra:
   monthly_inr: 3000.0
   expected_monthly_queries: 10000
+  includes_local_compute: true
+  basis: "assumed"
+
+# One-time policy ingestion amortization assumption (not a measured lifetime query count).
 ingestion:
   expected_lifetime_queries: 50000
+  basis: "assumed"

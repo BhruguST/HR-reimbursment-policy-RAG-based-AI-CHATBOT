@@ -1,0 +1,158 @@
+{
+  "id": "galentW2Chat0002",
+  "name": "W2 Chat (Answer Ladder Orchestrator)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 320],
+      "parameters": {
+        "path": "hr-chat",
+        "httpMethod": "POST",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Normalize Session & Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [360, 320],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "s1", "name": "session_id", "value": "={{ $json.body.session_id || 'n8n-demo' }}", "type": "string"},
+            {"id": "s2", "name": "message", "value": "={{ $json.body.message || 'What is the hotel limit for L3 in metro?' }}", "type": "string"},
+            {"id": "s3", "name": "config_id", "value": "={{ $json.body.config_id || 'opt-6-full' }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Walk Answer Ladder (FastAPI /chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, message: $json.message, config_id: $json.config_id }) }}"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Route by Exit Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [900, 320],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Tier 0 (Rules / Guardrail)",
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+                "conditions": [{"id": "r0", "leftValue": "={{ $json.tier }}", "rightValue": 0, "operator": {"type": "number", "operation": "equals"}}],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Tier 1 (Entity Cache Hit)",
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+                "conditions": [{"id": "r1", "leftValue": "={{ $json.tier }}", "rightValue": 1, "operator": {"type": "number", "operation": "equals"}}],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Tier 2 / 3 (LLM RAG)",
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+                "conditions": [{"id": "r2", "leftValue": "={{ $json.tier }}", "rightValue": 2, "operator": {"type": "number", "operation": "gte"}}],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Badge: Tier 0 (Rs 0 LLM)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1180, 140],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {"id": "b0", "name": "badge", "value": "={{ 'Tier 0 · Rs ' + Number($json.variable_cost_inr || 0).toFixed(5) + ' var' }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Badge: Tier 1 (Cache Hit)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1180, 320],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {"id": "b1", "name": "badge", "value": "={{ 'Tier 1 Cache · Rs ' + Number($json.variable_cost_inr || 0).toFixed(5) + ' var' }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Badge: Tier 2/3 (LLM)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1180, 500],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {"id": "b2", "name": "badge", "value": "={{ 'Tier ' + $json.tier + ' LLM · ' + $json.in_tokens + '/' + $json.out_tokens + ' tok' }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Respond to Chat Client",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1460, 320],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      }
+    }
+  ],
+  "connections": {
+    "Chat Webhook": {"main": [[{"node": "Normalize Session & Config", "type": "main", "index": 0}]]},
+    "Normalize Session & Config": {"main": [[{"node": "Walk Answer Ladder (FastAPI /chat)", "type": "main", "index": 0}]]},
+    "Walk Answer Ladder (FastAPI /chat)": {"main": [[{"node": "Route by Exit Tier", "type": "main", "index": 0}]]},
+    "Route by Exit Tier": {
+      "main": [
+        [{"node": "Badge: Tier 0 (Rs 0 LLM)", "type": "main", "index": 0}],
+        [{"node": "Badge: Tier 1 (Cache Hit)", "type": "main", "index": 0}],
+        [{"node": "Badge: Tier 2/3 (LLM)", "type": "main", "index": 0}]
+      ]
+    },
+    "Badge: Tier 0 (Rs 0 LLM)": {"main": [[{"node": "Respond to Chat Client", "type": "main", "index": 0}]]},
+    "Badge: Tier 1 (Cache Hit)": {"main": [[{"node": "Respond to Chat Client", "type": "main", "index": 0}]]},
+    "Badge: Tier 2/3 (LLM)": {"main": [[{"node": "Respond to Chat Client", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

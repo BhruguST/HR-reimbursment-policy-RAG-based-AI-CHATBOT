@@ -1,0 +1,74 @@
+[
+  {
+    "question": "What class of air travel am I allowed to book?",
+    "grade": null,
+    "category": "air",
+    "city_tier": null,
+    "answer": "Economy class for grades L1\u2011L3 and premium economy for grades L4\u2011L5; bookings must be made at least 5 days in advance unless a written exception is approved by the reporting manager (Clause 2.1)",
+    "source_clause": "2.1"
+  },
+  {
+    "question": "Can I claim a one\u2011way domestic flight that costs more than Rs\u202f18,000?",
+    "grade": null,
+    "category": "air",
+    "city_tier": null,
+    "answer": "A one\u2011way ticket exceeding Rs\u202f18,000 requires prior approval from the department head before it can be reimbursed (Clause 2.1)",
+    "source_clause": "2.1"
+  },
+  {
+    "question": "Are minibar, laundry, or spa charges at a hotel reimbursable?",
+    "grade": null,
+    "category": "minibar",
+    "city_tier": null,
+    "answer": "No. Minibar, laundry, and spa expenses are explicitly excluded from reimbursement (Clause 3.2)",
+    "source_clause": "3.2"
+  },
+  {
+    "question": "What documentation is required for a hotel expense claim?",
+    "grade": null,
+    "category": "hotel",
+    "city_tier": null,
+    "answer": "You must attach the original GST tax invoice (in the company or employee name) showing the GSTIN and proof of payment (Clause 3.2)",
+    "source_clause": "3.2"
+  },
+  {
+    "question": "How is the daily meal allowance calculated for an L4 employee staying in a Tier\u20112 city?",
+    "grade": "L4",
+    "category": "meals",
+    "city_tier": "tier2",
+    "answer": "The allowance is 80\u202f% of the Metro limit, i.e., 0.8\u202f\u00d7\u202fRs\u202f2,200\u202f=\u202fRs\u202f1,760 per day (Clause 4.1)",
+    "source_clause": "4.1"
+  },
+  {
+    "question": "When can I self\u2011declare a meal expense without attaching a receipt?",
+    "grade": null,
+    "category": "meal_receipt",
+    "city_tier": null,
+    "answer": "For meals costing Rs\u202f600 or less, you may self\u2011declare up to three meals per trip without a receipt; higher amounts need an itemised receipt (Clause 4.2)",
+    "source_clause": "4.2"
+  },
+  {
+    "question": "Are traffic fines reimbursable under this policy?",
+    "grade": null,
+    "category": "exceptions",
+    "city_tier": null,
+    "answer": "No. Traffic fines, penalties and similar charges are listed as non\u2011reimbursable items (Clause 9.2)",
+    "source_clause": "9.2"
+  },
+  {
+    "question": "What is the deadline for submitting expense claims?",
+    "grade": null,
+    "category": "deadline",
+    "city_tier": null,
+    "answer": "Claims must be submitted within 45 calendar days of the expense; submissions between 45 and 75 days need department\u2011head approval with justification, and claims after 75 days are not reimbursed (Clause 7.1)",
+    "source_clause": "7.1"
+  },
+  {
+    "question": "What approval is needed for a claim of Rs\u202f30,000?",
+    "grade": null,
+    "category": "approval",
+    "city_tier": null,
+    "answer": "Claims above Rs\u202f10,000 and up to Rs\u202f35,000 require approval from both the reporting manager and the department head (Clause 8.1)",
+    "source_clause": "8.1"
+  }
+]

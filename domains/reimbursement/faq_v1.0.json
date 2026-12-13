@@ -1,0 +1,82 @@
+[
+  {
+    "question": "Is alcohol reimbursed during official travel?",
+    "grade": null,
+    "category": "alcohol",
+    "city_tier": null,
+    "answer": "No, alcohol is never reimbursed under the meal allowance policy (Clause 4.1).",
+    "source_clause": "4.1"
+  },
+  {
+    "question": "Are minibar, laundry, or spa charges reimbursable?",
+    "grade": null,
+    "category": "minibar",
+    "city_tier": null,
+    "answer": "No, minibar, laundry, and spa charges are not reimbursed (Clause 3.2).",
+    "source_clause": "3.2"
+  },
+  {
+    "question": "What documents are required for a hotel reimbursement claim?",
+    "grade": null,
+    "category": "hotel_docs",
+    "city_tier": null,
+    "answer": "A hotel claim requires the original tax invoice in the company name or employee name with GSTIN, along with proof of payment (Clause 3.2).",
+    "source_clause": "3.2"
+  },
+  {
+    "question": "When do I need an itemised receipt for a meal claim?",
+    "grade": null,
+    "category": "meal_receipt",
+    "city_tier": null,
+    "answer": "Meal claims above Rs 500 per meal require an itemised receipt. Claims at or below Rs 500 per meal can be self-declared up to 3 meals per trip (Clause 4.2).",
+    "source_clause": "4.2"
+  },
+  {
+    "question": "Are tips reimbursed on business bills?",
+    "grade": null,
+    "category": "tips",
+    "city_tier": null,
+    "answer": "Tips above 10 percent of the bill are not reimbursed (Clause 9.2).",
+    "source_clause": "9.2"
+  },
+  {
+    "question": "What items are non-reimbursable under the expense policy?",
+    "grade": null,
+    "category": "exceptions",
+    "city_tier": null,
+    "answer": "Fines and penalties, personal entertainment, gifts for colleagues, tips above 10 percent of the bill, travel insurance beyond the corporate plan, and expenses without receipts above Rs 500 are not reimbursed (Clause 9.2).",
+    "source_clause": "9.2"
+  },
+  {
+    "question": "How are policy limit exceptions approved?",
+    "grade": null,
+    "category": "exceptions",
+    "city_tier": null,
+    "answer": "Exceptions to any policy limit require written approval from the department head and HR, and are granted only for client-mandated travel, emergencies, and medical reasons (Clause 9.1).",
+    "source_clause": "9.1"
+  },
+  {
+    "question": "Are meals provided by the hotel or client claimable?",
+    "grade": null,
+    "category": "meals",
+    "city_tier": null,
+    "answer": "No, meals provided by the hotel or the client are not claimable (Clause 4.1).",
+    "source_clause": "4.1"
+  },
+  {
+    "question": "What is the local conveyance policy and receipt rule?",
+    "grade": null,
+    "category": "conveyance",
+    "city_tier": null,
+    "answer": "Local conveyance by auto, cab, or metro during official work is reimbursed at actuals. Cab rides above Rs 1,500 per day need manager approval, and receipts are required for every ride above Rs 200 (Clause 5.1).",
+    "source_clause": "5.1"
+  },
+  {
+    "question": "Do hotel stays longer than 10 nights need special approval?",
+    "grade": null,
+    "category": "hotel",
+    "city_tier": null,
+    "answer": "Yes, hotel stays longer than 10 consecutive nights require department head approval (Clause 3.1).",
+    "source_clause": "3.1"
+  }
+]

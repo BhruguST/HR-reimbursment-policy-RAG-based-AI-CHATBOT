@@ -1,0 +1,245 @@
+{
+  "domain": "reimbursement",
+  "policy_version": "1.1",
+  "reviewed_by": "auto-compiled (pending admin review)",
+  "currency": "INR",
+  "hotel_limits": [
+    {
+      "rule_id": "R-01",
+      "grade": "L1",
+      "city_tier": "metro",
+      "limit_per_night": 4500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L1",
+      "city_tier": "tier2",
+      "limit_per_night": 3200,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L1",
+      "city_tier": "other",
+      "limit_per_night": 2500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L2",
+      "city_tier": "metro",
+      "limit_per_night": 4500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L2",
+      "city_tier": "tier2",
+      "limit_per_night": 3200,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L2",
+      "city_tier": "other",
+      "limit_per_night": 2500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L3",
+      "city_tier": "metro",
+      "limit_per_night": 7000,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L3",
+      "city_tier": "tier2",
+      "limit_per_night": 5000,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L3",
+      "city_tier": "other",
+      "limit_per_night": 3800,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L4",
+      "city_tier": "metro",
+      "limit_per_night": 9500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L4",
+      "city_tier": "tier2",
+      "limit_per_night": 7000,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L4",
+      "city_tier": "other",
+      "limit_per_night": 5200,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L5",
+      "city_tier": "metro",
+      "limit_per_night": 14000,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L5",
+      "city_tier": "tier2",
+      "limit_per_night": 10500,
+      "source_clause": "3.1"
+    },
+    {
+      "rule_id": "R-01",
+      "grade": "L5",
+      "city_tier": "other",
+      "limit_per_night": 7500,
+      "source_clause": "3.1"
+    }
+  ],
+  "meal_limits_metro": [
+    {
+      "rule_id": "R-16",
+      "grade": "L1",
+      "metro_daily": 1000,
+      "non_metro_pct": 80,
+      "source_clause": "4.1"
+    },
+    {
+      "rule_id": "R-16",
+      "grade": "L2",
+      "metro_daily": 1000,
+      "non_metro_pct": 80,
+      "source_clause": "4.1"
+    },
+    {
+      "rule_id": "R-16",
+      "grade": "L3",
+      "metro_daily": 1500,
+      "non_metro_pct": 80,
+      "source_clause": "4.1"
+    },
+    {
+      "rule_id": "R-16",
+      "grade": "L4",
+      "metro_daily": 2200,
+      "non_metro_pct": 80,
+      "source_clause": "4.1"
+    },
+    {
+      "rule_id": "R-16",
+      "grade": "L5",
+      "metro_daily": 3000,
+      "non_metro_pct": 80,
+      "source_clause": "4.1"
+    }
+  ],
+  "air_travel": {
+    "rule_id": "R-21",
+    "by_grade": {
+      "L1": "economy",
+      "L2": "economy",
+      "L3": "economy",
+      "L4": "premium economy",
+      "L5": "premium economy"
+    },
+    "advance_booking_days": 5,
+    "dept_head_threshold_inr": 18000,
+    "source_clause": "2.1"
+  },
+  "train_and_car": {
+    "rule_id": "R-22",
+    "train_by_grade": {
+      "L1": "AC 3-tier",
+      "L2": "AC 3-tier",
+      "L3": "AC 2-tier",
+      "L4": "AC 2-tier",
+      "L5": "AC 1st class"
+    },
+    "personal_car_per_km": 15,
+    "source_clause": "2.2"
+  },
+  "conveyance": {
+    "rule_id": "R-23",
+    "cab_manager_approval_above": 2000,
+    "receipt_required_above": 250,
+    "source_clause": "5.1"
+  },
+  "entertainment": {
+    "rule_id": "R-24",
+    "eligible_grades": [
+      "L3",
+      "L4",
+      "L5"
+    ],
+    "ineligible_grades": [
+      "L1",
+      "L2"
+    ],
+    "cap_per_person": 2500,
+    "approver": "department head",
+    "source_clause": "6.1"
+  },
+  "deadlines": {
+    "rule_id": "R-25",
+    "standard_days": 45,
+    "extended_max_days": 75,
+    "extended_approver": "department head",
+    "source_clause": "7.1"
+  },
+  "advance": {
+    "rule_id": "R-26",
+    "max_percent": 60,
+    "request_working_days_before": 4,
+    "settlement_days_after_return": 10,
+    "source_clause": "7.2"
+  },
+  "approval_chain": [
+    {
+      "rule_id": "R-27",
+      "min_inr": 0.0,
+      "max_inr": 10000.0,
+      "approvers": "reporting manager",
+      "source_clause": "8.1"
+    },
+    {
+      "rule_id": "R-27-2",
+      "min_inr": 10001.0,
+      "max_inr": 35000.0,
+      "approvers": "reporting manager, department head",
+      "source_clause": "8.1"
+    },
+    {
+      "rule_id": "R-27-3",
+      "min_inr": 35001.0,
+      "max_inr": 1000000000.0,
+      "approvers": "reporting manager, department head, finance head",
+      "source_clause": "8.1"
+    }
+  ],
+  "payment": {
+    "rule_id": "R-30",
+    "working_days": 7,
+    "source_clause": "8.2"
+  },
+  "long_stay": {
+    "rule_id": "R-LONGSTAY",
+    "max_consecutive_nights_without_approval": 10,
+    "approver": "department head",
+    "prior_approval": true,
+    "source_clause": "3.1"
+  }
+}

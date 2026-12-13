@@ -1,0 +1,121 @@
+{
+  "id": "galentW1Ingest01",
+  "name": "W1 Ingestion (Pay Once Pipeline)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [120, 300],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Set Domain & Version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [360, 300],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "a1", "name": "domain", "value": "reimbursement", "type": "string"},
+            {"id": "a2", "name": "version", "value": "1.0", "type": "string"},
+            {"id": "a3", "name": "prewarm", "value": true, "type": "boolean"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Ingest Chunks & Pre-warm Cache",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $json.domain, version: $json.version, prewarm: $json.prewarm }) }}"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Verify Active DB State",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/admin/status"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Run Gate Smoke Eval (3 cases)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/eval",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"config_id\": \"opt-6-full\", \"domain\": \"reimbursement\", \"version\": \"1.0\", \"limit\": 3}"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Gate Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1400, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gate_passed }}",
+              "rightValue": true,
+              "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Ingestion Certified",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1660, 200],
+      "parameters": {}
+    },
+    {
+      "id": "n8",
+      "name": "Gate Failed — Hold Release",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1660, 400],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Set Domain & Version", "type": "main", "index": 0}]]},
+    "Set Domain & Version": {"main": [[{"node": "Ingest Chunks & Pre-warm Cache", "type": "main", "index": 0}]]},
+    "Ingest Chunks & Pre-warm Cache": {"main": [[{"node": "Verify Active DB State", "type": "main", "index": 0}]]},
+    "Verify Active DB State": {"main": [[{"node": "Run Gate Smoke Eval (3 cases)", "type": "main", "index": 0}]]},
+    "Run Gate Smoke Eval (3 cases)": {"main": [[{"node": "Gate Passed?", "type": "main", "index": 0}]]},
+    "Gate Passed?": {
+      "main": [
+        [{"node": "Ingestion Certified", "type": "main", "index": 0}],
+        [{"node": "Gate Failed — Hold Release", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

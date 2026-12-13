@@ -1,0 +1,50 @@
+{
+  "id": "galentW3Cost0003",
+  "name": "W3 Cost Logger (All-in Accounting)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Sub-Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [140, 300],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Attach Meter Timestamp",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 300],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {"id": "t1", "name": "config_id", "value": "={{ $json.config_id || 'opt-6-full' }}", "type": "string"},
+            {"id": "t2", "name": "domain", "value": "={{ $json.domain || 'reimbursement' }}", "type": "string"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Write Row to Postgres cost_log",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/cost/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Sub-Workflow Trigger": {"main": [[{"node": "Attach Meter Timestamp", "type": "main", "index": 0}]]},
+    "Attach Meter Timestamp": {"main": [[{"node": "Write Row to Postgres cost_log", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

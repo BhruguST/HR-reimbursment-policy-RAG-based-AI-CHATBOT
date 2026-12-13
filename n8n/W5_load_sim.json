@@ -1,0 +1,74 @@
+{
+  "id": "galentW5Load0005",
+  "name": "W5 Load Simulator (10,000 Zipf Queries)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [140, 300],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Simulate 10,000 Skewed Queries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/load-sim?n_queries=10000"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Check Scale Savings >= 70%",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {
+              "id": "l1",
+              "leftValue": "={{ $json.variable_savings_pct }}",
+              "rightValue": 70,
+              "operator": {"type": "number", "operation": "gte"}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Gate 04 Evidenced (Charts Updated)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [980, 200],
+      "parameters": {}
+    },
+    {
+      "id": "n5",
+      "name": "Review Scale Curve",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [980, 400],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Simulate 10,000 Skewed Queries", "type": "main", "index": 0}]]},
+    "Simulate 10,000 Skewed Queries": {"main": [[{"node": "Check Scale Savings >= 70%", "type": "main", "index": 0}]]},
+    "Check Scale Savings >= 70%": {
+      "main": [
+        [{"node": "Gate 04 Evidenced (Charts Updated)", "type": "main", "index": 0}],
+        [{"node": "Review Scale Curve", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

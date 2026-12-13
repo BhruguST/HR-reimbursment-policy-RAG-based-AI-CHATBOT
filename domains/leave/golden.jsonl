@@ -1,0 +1,10 @@
+{"id":"L01","type":"lookup","turns":[{"q":"How many casual leave days do employees get per year?","must":["8"],"clause":"2.1"}]}
+{"id":"L02","type":"lookup","turns":[{"q":"Does unused casual leave carry forward?","must":["not"],"clause":"2.1"}]}
+{"id":"L03","type":"lookup","turns":[{"q":"How many sick leave days are provided per year?","must":["10"],"clause":"2.2"}]}
+{"id":"L04","type":"lookup","turns":[{"q":"When do I need a medical certificate for sick leave?","must":["2 consecutive"],"clause":"2.2"}]}
+{"id":"L05","type":"lookup","turns":[{"q":"How many earned leave days do employees accrue annually?","must":["18"],"clause":"3.1"}]}
+{"id":"L06","type":"lookup","turns":[{"q":"What is the maximum earned leave balance I can accumulate?","must":["45"],"clause":"3.1"}]}
+{"id":"L07","type":"lookup","turns":[{"q":"How many earned leave days can be encashed per year?","must":["10"],"clause":"3.2"}]}
+{"id":"L08","type":"lookup","turns":[{"q":"How long is paid maternity leave?","must":["26 weeks"],"clause":"4.1"}]}
+{"id":"L09","type":"lookup","turns":[{"q":"How many days of paternity leave are allowed?","must":["10 working days"],"clause":"4.1"}]}
+{"id":"L10","type":"oos","turns":[{"q":"What is my monthly salary breakdown?","oos":true}]}

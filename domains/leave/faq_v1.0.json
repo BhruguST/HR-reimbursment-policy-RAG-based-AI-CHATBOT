@@ -1,0 +1,26 @@
+[
+  {
+    "question": "How many days of casual leave do employees get per year?",
+    "grade": null,
+    "category": "casual_leave",
+    "city_tier": null,
+    "answer": "Employees may take up to 8 days of casual leave per calendar year, with 2 working days' notice except in emergencies; unused casual leave does not carry forward (Clause 2.1).",
+    "source_clause": "2.1"
+  },
+  {
+    "question": "When is a medical certificate required for sick leave?",
+    "grade": null,
+    "category": "sick_leave",
+    "city_tier": null,
+    "answer": "A registered medical practitioner's certificate is required for sick leave lasting more than 2 consecutive days (Clause 2.2).",
+    "source_clause": "2.2"
+  },
+  {
+    "question": "How many earned leave days can be carried forward?",
+    "grade": null,
+    "category": "earned_leave",
+    "city_tier": null,
+    "answer": "Up to 15 unused earned leave days may be carried forward into the next calendar year, subject to a maximum accumulated balance of 45 days (Clause 3.1).",
+    "source_clause": "3.1"
+  }
+]

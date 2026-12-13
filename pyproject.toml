@@ -1,0 +1,39 @@
+[project]
+name = "hrassist"
+version = "0.1.0"
+description = "Cost-Efficient AI-Powered HR Assistant (CODERED'26 Galent PS-01)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "langchain-text-splitters>=1.2.0",
+    "langfuse>=5.3.0",
+    "litellm>=1.112.2",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "pgvector>=0.5.1",
+    "presidio-analyzer>=2.2.362",
+    "presidio-anonymizer>=2.2.366",
+    "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.2",
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "ragas>=0.4.4",
+    "redis>=8.2.0",
+    "sentence-transformers>=6.3.0",
+    "spacy>=3.8.18",
+    "streamlit>=1.68.0",
+    "tiktoken>=0.14.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hrassist"]

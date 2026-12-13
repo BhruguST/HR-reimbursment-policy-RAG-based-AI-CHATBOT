@@ -1,0 +1,93 @@
+{
+  "domain": "reimbursement",
+  "policy_version": "1.0",
+  "reviewed_by": "team",
+  "currency": "INR",
+  "hotel_limits": [
+    {"rule_id": "R-01", "grade": "L1", "city_tier": "metro", "limit_per_night": 3500, "source_clause": "3.1"},
+    {"rule_id": "R-02", "grade": "L1", "city_tier": "tier2", "limit_per_night": 2500, "source_clause": "3.1"},
+    {"rule_id": "R-03", "grade": "L1", "city_tier": "other", "limit_per_night": 2000, "source_clause": "3.1"},
+    {"rule_id": "R-04", "grade": "L2", "city_tier": "metro", "limit_per_night": 3500, "source_clause": "3.1"},
+    {"rule_id": "R-05", "grade": "L2", "city_tier": "tier2", "limit_per_night": 2500, "source_clause": "3.1"},
+    {"rule_id": "R-06", "grade": "L2", "city_tier": "other", "limit_per_night": 2000, "source_clause": "3.1"},
+    {"rule_id": "R-07", "grade": "L3", "city_tier": "metro", "limit_per_night": 5500, "source_clause": "3.1"},
+    {"rule_id": "R-08", "grade": "L3", "city_tier": "tier2", "limit_per_night": 4000, "source_clause": "3.1"},
+    {"rule_id": "R-09", "grade": "L3", "city_tier": "other", "limit_per_night": 3000, "source_clause": "3.1"},
+    {"rule_id": "R-10", "grade": "L4", "city_tier": "metro", "limit_per_night": 8000, "source_clause": "3.1"},
+    {"rule_id": "R-11", "grade": "L4", "city_tier": "tier2", "limit_per_night": 6000, "source_clause": "3.1"},
+    {"rule_id": "R-12", "grade": "L4", "city_tier": "other", "limit_per_night": 4500, "source_clause": "3.1"},
+    {"rule_id": "R-13", "grade": "L5", "city_tier": "metro", "limit_per_night": 12000, "source_clause": "3.1"},
+    {"rule_id": "R-14", "grade": "L5", "city_tier": "tier2", "limit_per_night": 9000, "source_clause": "3.1"},
+    {"rule_id": "R-15", "grade": "L5", "city_tier": "other", "limit_per_night": 6500, "source_clause": "3.1"}
+  ],
+  "meal_limits_metro": [
+    {"rule_id": "R-16", "grade": "L1", "metro_daily": 800, "non_metro_pct": 75, "source_clause": "4.1"},
+    {"rule_id": "R-17", "grade": "L2", "metro_daily": 800, "non_metro_pct": 75, "source_clause": "4.1"},
+    {"rule_id": "R-18", "grade": "L3", "metro_daily": 1200, "non_metro_pct": 75, "source_clause": "4.1"},
+    {"rule_id": "R-19", "grade": "L4", "metro_daily": 1800, "non_metro_pct": 75, "source_clause": "4.1"},
+    {"rule_id": "R-20", "grade": "L5", "metro_daily": 2500, "non_metro_pct": 75, "source_clause": "4.1"}
+  ],
+  "air_travel": {
+    "rule_id": "R-21",
+    "by_grade": {
+      "L1": "economy class",
+      "L2": "economy class",
+      "L3": "economy class",
+      "L4": "premium economy",
+      "L5": "premium economy"
+    },
+    "advance_booking_days": 7,
+    "dept_head_threshold_inr": 15000,
+    "source_clause": "2.1"
+  },
+  "train_and_car": {
+    "rule_id": "R-22",
+    "train_by_grade": {
+      "L1": "AC 3-tier",
+      "L2": "AC 3-tier",
+      "L3": "AC 2-tier",
+      "L4": "AC 2-tier",
+      "L5": "AC 1st class"
+    },
+    "personal_car_per_km": 12,
+    "source_clause": "2.2"
+  },
+  "conveyance": {
+    "rule_id": "R-23",
+    "cab_manager_approval_above": 1500,
+    "receipt_required_above": 200,
+    "source_clause": "5.1"
+  },
+  "entertainment": {
+    "rule_id": "R-24",
+    "eligible_grades": ["L3", "L4", "L5"],
+    "ineligible_grades": ["L1", "L2"],
+    "cap_per_person": 2000,
+    "approver": "department head",
+    "source_clause": "6.1"
+  },
+  "deadlines": {
+    "rule_id": "R-25",
+    "standard_days": 30,
+    "extended_max_days": 60,
+    "extended_approver": "department head",
+    "source_clause": "7.1"
+  },
+  "advance": {
+    "rule_id": "R-26",
+    "max_percent": 50,
+    "request_working_days_before": 5,
+    "settlement_days_after_return": 7,
+    "source_clause": "7.2"
+  },
+  "approval_chain": [
+    {"rule_id": "R-27", "min_inr": 0, "max_inr": 5000, "approvers": "reporting manager", "source_clause": "8.1"},
+    {"rule_id": "R-28", "min_inr": 5000.01, "max_inr": 25000, "approvers": "reporting manager and department head", "source_clause": "8.1"},
+    {"rule_id": "R-29", "min_inr": 25000.01, "max_inr": 1000000000, "approvers": "reporting manager, department head, and Finance head", "source_clause": "8.1"}
+  ],
+  "payment": {
+    "rule_id": "R-30",
+    "working_days": 10,
+    "source_clause": "8.2"
+  }
+}

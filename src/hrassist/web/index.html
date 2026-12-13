@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Policy Assistant — a Galent product</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=opt7" />
+</head>
+<body>
+  <!-- CRISP CENTERED AMBIENT EMBLEM (original HR Policy AI geometric prism mark) -->
+  <div class="ambient-bg-stage" id="bgStage" aria-hidden="true">
+    <div class="emblem-assembly">
+      <div class="emblem-pulse-ring"></div>
+      <div class="emblem-circle">
+        <div class="emblem-inner">
+          <svg class="emblem-mark" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hrShieldGrad" x1="36" y1="22" x2="144" y2="158" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22D3EE"/>
+                <stop offset="52%" stop-color="#14B8A6"/>
+                <stop offset="100%" stop-color="#6366F1"/>
+              </linearGradient>
+              <linearGradient id="hrSparkGrad" x1="64" y1="54" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="55%" stop-color="#5EEAD4"/>
+                <stop offset="100%" stop-color="#818CF8"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer faceted policy shield hexagon -->
+            <path d="M90 18 L148 48 V100 C148 131 123 151 90 164 C57 151 32 131 32 100 V48 L90 18 Z" stroke="url(#hrShieldGrad)" stroke-width="6.5" stroke-linejoin="round" fill="rgba(20, 184, 166, 0.06)"/>
+            <!-- Inner subtle orbit ring -->
+            <circle cx="90" cy="88" r="36" stroke="url(#hrShieldGrad)" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5 6"/>
+            <!-- Central 4-point AI compass spark -->
+            <path d="M90 48 C92 71 103 82 126 88 C103 94 92 105 90 128 C88 105 77 94 54 88 C77 82 88 71 90 48 Z" fill="url(#hrSparkGrad)"/>
+            <!-- Policy check nodes -->
+            <circle cx="90" cy="34" r="3.5" fill="#22D3EE"/>
+            <circle cx="90" cy="144" r="3.5" fill="#818CF8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOREGROUND APPLICATION -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M90 14 L152 46 V100 C152 134 125 154 90 168 C55 154 28 134 28 100 V46 L90 14 Z" stroke="url(#hrShieldGrad)" stroke-width="11" stroke-linejoin="round" fill="rgba(20, 184, 166, 0.12)"/>
+          <path d="M90 46 C93 70 104 82 128 89 C104 96 93 108 90 132 C87 108 76 96 52 89 C76 82 87 70 90 46 Z" fill="url(#hrSparkGrad)"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">HR Policy Assistant</span>
+          <span class="brand-sub">— a Galent product</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="chat" role="tab">Chat</button>
+        <button class="nav-tab" data-tab="admin" role="tab">Admin</button>
+      </nav>
+
+      <div class="header-right">
+        <button class="btn-ghost" id="newSessionBtn">New Chat</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: CLEAN EMPLOYEE CHAT ==================== -->
+    <main class="view active" id="view-chat">
+      <section class="chat-stage">
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask a reimbursement policy question..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-send" id="sendBtn">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: ADMIN (POLICY UPLOAD + RULES + COST ANALYTICS) ==================== -->
+    <main class="view" id="view-admin">
+      <div class="admin-topbar">
+        <div class="sub-tabs" role="tablist">
+          <button class="sub-tab active" data-subtab="upload">Policy Upload</button>
+          <button class="sub-tab" data-subtab="rules">Compiled Rules</button>
+          <button class="sub-tab" data-subtab="analytics">Cost &amp; Analytics</button>
+          <button class="sub-tab" data-subtab="livechat">Live Chat Costs</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB: POLICY UPLOAD -->
+      <div class="subview active" id="subview-upload">
+        <div class="admin-grid">
+          <section class="panel-card">
+            <div class="section-head">
+              <div>
+                <h2>Upload Policy PDF or Markdown</h2>
+                <p class="muted">Replaces all older chunks and cache in the database so only the current active version is stored. Live chat updates immediately.</p>
+              </div>
+              <button class="btn-ghost" id="restoreV1Btn">Restore v1.0</button>
+            </div>
+
+            <form id="uploadForm" class="upload-form">
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="policyFile" accept=".pdf,.md" hidden />
+                <div class="drop-title" id="dropLabel">Drop a <strong>.pdf</strong> or <strong>.md</strong> policy here, or click to browse</div>
+                <div class="drop-sub">Supports repeated uploads and version updates</div>
+              </div>
+
+              <div class="form-row">
+                <label class="field">
+                  <span>Domain</span>
+                  <select id="uploadDomain" required>
+                    <option value="reimbursement" selected>reimbursement</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Version</span>
+                  <input type="text" id="uploadVersion" value="1.1" required />
+                </label>
+              </div>
+
+              <div class="checks-row">
+                <label class="check-item">
+                  <input type="checkbox" id="optCompileRules" checked />
+                  <span>Auto-compile Tier 0 rules from policy</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="optPrewarmFaqs" checked />
+                  <span>Auto-generate &amp; pre-warm Tier 1 FAQs</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn-send full-width" id="uploadSubmitBtn">Upload &amp; Activate Policy</button>
+            </form>
+
+            <div class="upload-result hidden" id="uploadResult"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>Active Database State</h2>
+            </div>
+            <p class="muted">Current indexed policy chunks and cached answers in Postgres.</p>
+            <div id="dbSnapshot" style="margin-top:14px">Loading...</div>
+          </section>
+        </div>
+      </div>
+
+      <!-- SUB-TAB: COMPILED RULES -->
+      <div class="subview" id="subview-rules">
+        <section class="panel-card">
+          <div class="section-head">
+            <div>
+              <h2>Tier 0 Compiled Rules</h2>
+              <p class="muted" id="rulesFileLabel">Review, edit, and validate compiled policy rules.</p>
+            </div>
+            <button class="btn-send" id="saveRulesBtn">Validate &amp; Save</button>
+          </div>
+          <textarea id="rulesEditor" class="code-editor" spellcheck="false" placeholder="Loading rules JSON..."></textarea>
+          <div class="rules-status" id="rulesStatus"></div>
+        </section>
+      </div>
+
+      <!-- SUB-TAB: COST & ANALYTICS -->
+      <div class="subview" id="subview-analytics">
+        <div class="kpi-strip">
+          <div class="panel-card kpi-card kpi-hoverable" tabindex="0">
+            <div class="card-label">Avg Cost / Query (All-In)</div>
+            <div class="kpi-val" id="kpiNorthStar">—</div>
+            <div class="kpi-sub" id="kpiNorthStarSub">Opt-7-Final · Avg Cost Per Message</div>
+            <div class="kpi-tooltip" id="kpiCostTooltip">Hover for cost breakdown...</div>
+          </div>
+          <div class="panel-card kpi-card"><div class="card-label">Accuracy (Vs. Base)</div><div class="kpi-val" id="kpiAccuracy">—</div><div class="kpi-sub" id="kpiAccuracySub"></div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Direct Variable Savings</div><div class="kpi-val accent-teal" id="kpiSavings">—</div><div class="kpi-sub" id="kpiSavingsSub"></div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Tier 0 + 1 Coverage</div><div class="kpi-val" id="kpiCoverage">—</div><div class="kpi-sub" id="kpiCoverageSub"></div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Wrong Cache Hits</div><div class="kpi-val" id="kpiWrongCache">0</div><div class="kpi-sub">Gate Target: 0</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel-card chart-box"><div class="card-label">Pareto (Direct Variable Cost Vs. Accuracy)</div><img id="imgPareto" src="/reports/pareto.png" alt="Pareto chart" /></div>
+          <div class="panel-card chart-box"><div class="card-label">Modeled 10k Zipf Simulation</div><img id="imgVolume" src="/reports/cost_vs_volume.png" alt="Load simulation" /></div>
+          <div class="panel-card chart-box"><div class="card-label">Modeled All-In Break-Even Scale</div><img id="imgBreakeven" src="/reports/breakeven.png" alt="Break-even chart" /></div>
+        </div>
+
+        <section class="panel-card">
+          <div class="section-head">
+            <div>
+              <h2>Baseline-v1 Vs. Opt-7-Final</h2>
+              <p class="muted">Reconciled Benchmark Comparison</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-ghost" id="runLoadSimBtn">Re-Run 10k Sim</button>
+            </div>
+          </div>
+          <div class="meta-strip" id="analyticsAssumptions"></div>
+          <div class="table-scroll" id="evalRunsTable">Loading...</div>
+          <div class="comparability-box muted" id="comparabilityNotes"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="section-head">
+            <div>
+              <h2>Cost Breakdown By Stage (Baseline-v1 Vs. Opt-7-Final)</h2>
+              <p class="muted">Matched 50-conversation (58-message) benchmark — side-by-side by pipeline stage. Context tokens are billed inside LLM input (₹0 extra fee).</p>
+            </div>
+          </div>
+          <div class="table-scroll" id="stageBreakdownTable">Loading...</div>
+        </section>
+      </div>
+
+      <!-- SUB-TAB: LIVE CHAT COSTS -->
+      <div class="subview" id="subview-livechat">
+        <div class="kpi-strip kpi-strip-4">
+          <div class="panel-card kpi-card"><div class="card-label">Live Sessions</div><div class="kpi-val" id="liveKpiSessions">0</div><div class="kpi-sub">Web Chat Sessions</div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Total Messages</div><div class="kpi-val" id="liveKpiTurns">0</div><div class="kpi-sub">Across All Live Chats</div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Direct LLM API</div><div class="kpi-val accent-teal" id="liveKpiDirect">₹0.00000</div><div class="kpi-sub" id="liveKpiTokens">0/0 tokens</div></div>
+          <div class="panel-card kpi-card"><div class="card-label">Reconciled All-In</div><div class="kpi-val" id="liveKpiAllIn">₹0.0000</div><div class="kpi-sub">Incl. Assumed Server Share</div></div>
+        </div>
+
+        <section class="panel-card">
+          <div class="section-head">
+            <div>
+              <h2>Live Web Chat Sessions</h2>
+              <p class="muted" id="liveChatSummary">Real-time costs from your browser Chat tab (kept separate from the 50-conversation benchmark; local compute shown as memo only).</p>
+            </div>
+          </div>
+          <div class="table-scroll" id="liveChatTable">Loading...</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=opt7"></script>
+</body>
+</html>

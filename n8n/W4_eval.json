@@ -1,0 +1,83 @@
+{
+  "id": "galentW4Eval0004",
+  "name": "W4 Evaluation (Golden Set & Accuracy Gate)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [120, 300],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Run Golden Set Eval (FastAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [380, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/eval",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"config_id\": \"opt-6-full\", \"domain\": \"reimbursement\", \"version\": \"1.0\", \"limit\": 5}"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Accuracy Gate Check (>= -1pt & 0 collisions)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {
+              "id": "g1",
+              "leftValue": "={{ $json.gate_passed }}",
+              "rightValue": true,
+              "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+            },
+            {
+              "id": "g2",
+              "leftValue": "={{ $json.wrong_cache_hits }}",
+              "rightValue": 0,
+              "operator": {"type": "number", "operation": "equals"}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "PASS — Ship Config",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [980, 200],
+      "parameters": {}
+    },
+    {
+      "id": "n5",
+      "name": "FAIL — Keep Optimization OFF",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [980, 400],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Run Golden Set Eval (FastAPI)", "type": "main", "index": 0}]]},
+    "Run Golden Set Eval (FastAPI)": {"main": [[{"node": "Accuracy Gate Check (>= -1pt & 0 collisions)", "type": "main", "index": 0}]]},
+    "Accuracy Gate Check (>= -1pt & 0 collisions)": {
+      "main": [
+        [{"node": "PASS — Ship Config", "type": "main", "index": 0}],
+        [{"node": "FAIL — Keep Optimization OFF", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

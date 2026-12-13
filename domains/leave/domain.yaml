@@ -1,0 +1,6 @@
+name: leave
+description: Employee leave policy (casual leave, earned leave, sick leave, maternity, paternity, carry-forward, notice periods)
+keywords: [leave, casual leave, sick leave, earned leave, privilege leave, carry forward, maternity, paternity, encashment, holiday, pto]
+sensitivity: internal
+model: any
+policy_files: [policy_v1.0.md]

@@ -1,0 +1,64 @@
+{
+  "id": "galentW6Upd00006",
+  "name": "W6 Policy Update (Invalidate Cache & Re-Verify)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Policy Update Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 300],
+      "parameters": {
+        "path": "policy-update",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Re-Ingest & Invalidate Old Cache",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [380, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $json.body.domain || 'reimbursement', version: $json.body.version || '1.0', prewarm: true }) }}"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Verify Single Active Version in DB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/admin/status"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Re-run Regression Gate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/admin/eval",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"config_id\": \"opt-6-full\", \"domain\": \"reimbursement\", \"version\": \"1.0\", \"limit\": 3}"
+      }
+    }
+  ],
+  "connections": {
+    "Policy Update Webhook": {"main": [[{"node": "Re-Ingest & Invalidate Old Cache", "type": "main", "index": 0}]]},
+    "Re-Ingest & Invalidate Old Cache": {"main": [[{"node": "Verify Single Active Version in DB", "type": "main", "index": 0}]]},
+    "Verify Single Active Version in DB": {"main": [[{"node": "Re-run Regression Gate", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

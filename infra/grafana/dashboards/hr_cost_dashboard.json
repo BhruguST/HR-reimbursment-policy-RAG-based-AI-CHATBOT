@@ -1,0 +1,65 @@
+{
+  "uid": "hr-cost-live",
+  "title": "HR Assistant — Live Cost & Accuracy Dashboard",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cost per Correct Resolution (North Star, INR)",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 5},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT cost_per_correct_inr AS value FROM eval_runs ORDER BY id DESC LIMIT 1", "format": "table"}]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Latest Eval Accuracy (%)",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 5},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT accuracy * 100.0 AS value FROM eval_runs ORDER BY id DESC LIMIT 1", "format": "table"}]
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Tier 0 + Tier 1 Coverage (%)",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 5},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT (tier0_pct + tier1_pct) * 100.0 AS value FROM eval_runs ORDER BY id DESC LIMIT 1", "format": "table"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Wrong Cache Hits (Must Be 0)",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 5},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT wrong_cache_hits AS value FROM eval_runs ORDER BY id DESC LIMIT 1", "format": "table"}]
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Variable Cost by Stage & Config (INR)",
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT config_id || ' / ' || stage AS label, SUM(cost_inr) AS cost_inr FROM cost_log WHERE stage NOT IN ('infra_alloc','ingest_alloc') GROUP BY config_id, stage ORDER BY cost_inr DESC LIMIT 20", "format": "table"}]
+    },
+    {
+      "id": 6,
+      "type": "piechart",
+      "title": "Tier Distribution (0=Rules, 1=Cache, 2=Small, 3=Large)",
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT 'Tier ' || COALESCE(tier::text, 'N/A') AS tier_label, COUNT(*) AS turns FROM cost_log WHERE stage = 'infra_alloc' GROUP BY tier ORDER BY tier", "format": "table"}]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Evaluation History (Baseline vs Optimised Configs)",
+      "gridPos": {"x": 0, "y": 13, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "hrpg"},
+      "targets": [{"rawSql": "SELECT id, config_id, price_date, conversations, ROUND((accuracy*100)::numeric,1) AS acc_pct, ROUND((groundedness*100)::numeric,1) AS ground_pct, wrong_cache_hits, ROUND(((tier0_pct+tier1_pct)*100)::numeric,1) AS t0_t1_pct, ROUND(cost_per_conv_inr::numeric,4) AS cost_conv_inr, ROUND(cost_per_correct_inr::numeric,4) AS north_star_inr, gate_passed, created_at FROM eval_runs ORDER BY id DESC LIMIT 20", "format": "table"}]
+    }
+  ]
+}

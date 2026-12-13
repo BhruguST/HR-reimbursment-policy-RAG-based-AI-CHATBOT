@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: HR Postgres
+    uid: hrpg
+    type: postgres
+    url: postgres:5432
+    user: hr
+    secureJsonData: {password: hr}
+    jsonData: {database: hr, sslmode: disable, postgresVersion: 1600}
