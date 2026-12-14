@@ -6,7 +6,11 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parents[2]
+_CANDIDATE_ROOTS = (Path(__file__).resolve().parents[2], Path.cwd())
+ROOT = next(
+    (p for p in _CANDIDATE_ROOTS if (p / "config" / "price_table.yaml").exists()),
+    Path(__file__).resolve().parents[2],
+)
 load_dotenv(ROOT / ".env", override=False)
 
 # Bridge common env var names to what LiteLLM expects

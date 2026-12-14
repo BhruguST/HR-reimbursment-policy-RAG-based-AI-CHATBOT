@@ -36,7 +36,10 @@ from .state import (
     merge_normalized_slots,
 )
 
-WEB_DIR = Path(__file__).resolve().parent / "web"
+WEB_DIR = next(
+    (p for p in (Path(__file__).resolve().parent / "web", config.ROOT / "src" / "hrassist" / "web") if (p / "index.html").exists()),
+    Path(__file__).resolve().parent / "web",
+)
 REPORTS_DIR = config.ROOT / "reports"
 DOMAINS_DIR = config.ROOT / "domains"
 TMP_ROOT = Path(os.environ.get("HRASSIST_TMP_DIR", str(Path(tempfile.gettempdir()) / "hrassist")))
