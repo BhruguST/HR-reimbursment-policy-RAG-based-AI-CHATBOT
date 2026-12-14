@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from . import config, llm, store
+from . import config, llm
 from .meter import llm_cost
 from .state import SessionState, load_policy_city_catalog
 
@@ -168,15 +168,31 @@ LONG_STAY_RE = re.compile(
 
 def extract_long_stay_rule_from_policy(domain: str, version: str) -> LongStayRule | None:
     """Parse the consecutive-nights long-stay approval rule dynamically from the active policy file."""
-    from .ingest import parse_policy_file
-
     ddir = config.ROOT / "domains" / domain
     for ext in (".md", ".pdf"):
         p = ddir / f"policy_v{version}{ext}"
         if not p.exists():
             continue
         try:
-            _, chunks = parse_policy_file(p, default_domain=domain, default_version=str(version))
+            if ext == ".pdf":
+                try:
+                    import pymupdf
+                    doc = pymupdf.open(p)
+                    full_text = "\n".join(page.get_text("text") for page in doc)
+                    doc.close()
+                except ImportError:
+                    from pypdf import PdfReader
+                    reader = PdfReader(str(p))
+                    full_text = "\n".join(page.extract_text() or "" for page in reader.pages)
+                clause_re = re.compile(r"(?m)^(?:Section\s+|Clause\s+)?(\d+\.\d+)\s+([^\n]{2,120})$")
+            else:
+                full_text = p.read_text(encoding="utf-8")
+                clause_re = re.compile(r"^##\s+(\d+(?:\.\d+)*)\s+(.+)$", re.M)
+            hits = list(clause_re.finditer(full_text))
+            chunks = []
+            for i, h in enumerate(hits):
+                end = hits[i + 1].start() if i + 1 < len(hits) else len(full_text)
+                chunks.append({"clause": h.group(1), "text": full_text[h.end():end].strip()})
             for ch in chunks:
                 m = LONG_STAY_RE.search(ch.get("text", ""))
                 if m:
@@ -198,18 +214,18 @@ class RuleMatch(BaseModel):
 
 
 class RulesEngine:
-    def __init__(self, domain: str = "reimbursement", version: str = "1.0"):
+    def __init__(self, domain: str = "reimbursement", version: str = "1.0", rules_path: Path | None = None):
         self.domain = domain
         self.version = str(version)
         self.rules: ReimbursementRuleSet | None = None
         self._hotel: dict[tuple[str, str], HotelLimitRule] = {}
         self._meals: dict[str, MealLimitRule] = {}
         self._long_stay: LongStayRule | None = None
-        self.reload(version)
+        self.reload(version, rules_path=rules_path)
 
-    def reload(self, version: str):
+    def reload(self, version: str, rules_path: Path | None = None):
         self.version = str(version)
-        path = config.ROOT / "domains" / self.domain / f"rules_v{self.version}.json"
+        path = rules_path or (config.ROOT / "domains" / self.domain / f"rules_v{self.version}.json")
         if not path.exists():
             self.rules = None
             self._hotel = {}
@@ -667,12 +683,21 @@ def compile_rules_from_chunks(
     domain: str,
     version: str,
     con=None,
+    out_dir: Path | None = None,
+    use_db: bool = True,
 ) -> dict:
     """Pay-once ingestion compiler (W1 / W6): compiles parsed policy chunks (from ANY .pdf or .md)
-    into Pydantic-validated JSON rules using the large model once, logs the one-time cost to cost_log,
-    and writes domains/<domain>/rules_v<version>.json.
+    into Pydantic-validated JSON rules using the large model once, logs the one-time cost to cost_log
+    (when DB is available), and writes rules_v<version>.json.
     """
-    con = con or store.connect()
+    st = None
+    if use_db:
+        try:
+            from . import store as st
+            con = con or st.connect()
+        except Exception:
+            st = None
+            con = None
     valid_clauses = {c["clause"] for c in chunks}
     formatted_policy = "\n\n".join(f"## {c['clause']} {c['title']}\n{c['text']}" for c in chunks)
     compact_shape = (
@@ -719,22 +744,23 @@ def compile_rules_from_chunks(
             last_err = str(e)
 
     cost = llm_cost(model, itok, otok)
-    store.log_cost(
-        con,
-        session_id="ingest",
-        turn=0,
-        stage="ingest_rules",
-        tier=None,
-        model=model,
-        in_tokens=itok,
-        out_tokens=otok,
-        cost_inr=cost,
-        latency_ms=dt_ms,
-        cache_hit=0,
-        domain=domain,
-        policy_version=str(version),
-        config_id="ingest",
-    )
+    if con is not None and st is not None:
+        st.log_cost(
+            con,
+            session_id="ingest",
+            turn=0,
+            stage="ingest_rules",
+            tier=None,
+            model=model,
+            in_tokens=itok,
+            out_tokens=otok,
+            cost_inr=cost,
+            latency_ms=dt_ms,
+            cache_hit=0,
+            domain=domain,
+            policy_version=str(version),
+            config_id="ingest",
+        )
 
     if parsed is None:
         return {"compiled": False, "error": last_err, "cost_inr": cost}
@@ -753,7 +779,7 @@ def compile_rules_from_chunks(
             if obj is not None and obj.source_clause not in valid_clauses:
                 setattr(parsed, attr, None)
 
-        ddir = config.ROOT / "domains" / domain
+        ddir = out_dir or (config.ROOT / "domains" / domain)
         ddir.mkdir(parents=True, exist_ok=True)
         out_path = ddir / f"rules_v{version}.json"
         out_path.write_text(parsed.model_dump_json(indent=2), encoding="utf-8")

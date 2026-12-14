@@ -8,9 +8,10 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import redis
+if TYPE_CHECKING:
+    import redis
 from pydantic import BaseModel, Field
 
 from . import config, llm
@@ -258,11 +259,16 @@ def _find_policy_file(domain: str, version: str) -> Path | None:
 
 def _read_policy_text(path: Path) -> str:
     if path.suffix.lower() == ".pdf":
-        import pymupdf
-        doc = pymupdf.open(path)
-        text = "\n".join(page.get_text("text") for page in doc)
-        doc.close()
-        return text
+        try:
+            import pymupdf
+            doc = pymupdf.open(path)
+            text = "\n".join(page.get_text("text") for page in doc)
+            doc.close()
+            return text
+        except ImportError:
+            from pypdf import PdfReader
+            reader = PdfReader(str(path))
+            return "\n".join(page.extract_text() or "" for page in reader.pages)
     return path.read_text(encoding="utf-8")
 
 

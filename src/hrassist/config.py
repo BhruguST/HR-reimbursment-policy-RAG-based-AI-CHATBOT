@@ -40,11 +40,21 @@ def resolve_model(role: str) -> str:
 
 
 _enc = None
+_tiktoken_checked = False
 
 
 def count_tokens(text: str) -> int:
-    global _enc
-    if _enc is None:
-        import tiktoken
-        _enc = tiktoken.get_encoding("cl100k_base")
-    return len(_enc.encode(text or ""))
+    global _enc, _tiktoken_checked
+    s = text or ""
+    if not s:
+        return 0
+    if not _tiktoken_checked:
+        _tiktoken_checked = True
+        try:
+            import tiktoken
+            _enc = tiktoken.get_encoding("cl100k_base")
+        except Exception:
+            _enc = None
+    if _enc is not None:
+        return len(_enc.encode(s))
+    return max(1, (len(s) + 3) // 4)

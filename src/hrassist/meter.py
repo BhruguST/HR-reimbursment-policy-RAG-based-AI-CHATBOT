@@ -27,7 +27,15 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from . import config, store
+from . import config
+
+
+def _load_store():
+    try:
+        from . import store
+        return store
+    except Exception:
+        return None
 
 CONFIG_ORDER = [
     "baseline-v1",
@@ -720,9 +728,11 @@ def reconcile_saved_eval_runs(
     pg_available = False
     if con is None:
         try:
-            con = store.connect()
-            own_con = True
-            pg_available = True
+            st = _load_store()
+            if st is not None:
+                con = st.connect()
+                own_con = True
+                pg_available = True
         except Exception:
             con = None
     else:
@@ -981,22 +991,24 @@ class Meter:
             self.amortized_ingest_inr += cls["amortized_ingest_inr"]
 
         if self.con is not None:
-            store.log_cost(
-                self.con,
-                session_id=self.sid,
-                turn=self.turn,
-                stage=stage,
-                tier=tier,
-                model=model,
-                in_tokens=in_tok,
-                out_tokens=out_tok,
-                cost_inr=float(cost),
-                latency_ms=float(latency_ms),
-                cache_hit=cache_hit,
-                domain=self.domain,
-                policy_version=self.version,
-                config_id=self.cid,
-            )
+            st = _load_store()
+            if st is not None:
+                st.log_cost(
+                    self.con,
+                    session_id=self.sid,
+                    turn=self.turn,
+                    stage=stage,
+                    tier=tier,
+                    model=model,
+                    in_tokens=in_tok,
+                    out_tokens=out_tok,
+                    cost_inr=float(cost),
+                    latency_ms=float(latency_ms),
+                    cache_hit=cache_hit,
+                    domain=self.domain,
+                    policy_version=self.version,
+                    config_id=self.cid,
+                )
 
     def record_allocations(self, tier: int):
         ingest_share = (

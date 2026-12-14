@@ -1,0 +1,282 @@
+{
+  "stages_by_config": {
+    "baseline-v1": [
+      {
+        "stage": "infra_alloc",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 17.40000000000002,
+        "latency_ms": 0.0,
+        "category": "fixed_infra"
+      },
+      {
+        "stage": "llm",
+        "model": "groq/openai/gpt-oss-120b",
+        "calls": 58,
+        "in_tokens": 59102,
+        "out_tokens": 7958,
+        "cost_inr": 1.1594085000000003,
+        "latency_ms": 53532.08150003047,
+        "category": "direct_variable"
+      },
+      {
+        "stage": "embed",
+        "model": "local-bge-small",
+        "calls": 58,
+        "in_tokens": 744,
+        "out_tokens": 0,
+        "cost_inr": 0.004408825000013167,
+        "latency_ms": 8817.650000026333,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "retrieve",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 8.870125001703854e-05,
+        "latency_ms": 177.4025000340771,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "ingest_alloc",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 3.9617205659901075e-06,
+        "latency_ms": 0.0,
+        "category": "amortized_ingest"
+      },
+      {
+        "stage": "context",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 984,
+        "out_tokens": 0,
+        "cost_inr": 0.0,
+        "latency_ms": 0.0,
+        "category": "non_billed_telemetry"
+      }
+    ],
+    "opt-7-final": [
+      {
+        "stage": "infra_alloc",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 17.40000000000002,
+        "latency_ms": 0.0,
+        "category": "fixed_infra"
+      },
+      {
+        "stage": "rerank",
+        "model": "local-bge-reranker",
+        "calls": 4,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.018953125,
+        "latency_ms": 4479.411000007531,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "embed",
+        "model": "local-bge-small",
+        "calls": 58,
+        "in_tokens": 700,
+        "out_tokens": 0,
+        "cost_inr": 0.014859375000000001,
+        "latency_ms": 9649.537300079828,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "guard_in",
+        "model": "groq/openai/gpt-oss-20b",
+        "calls": 4,
+        "in_tokens": 1217,
+        "out_tokens": 95,
+        "cost_inr": 0.01018696,
+        "latency_ms": 2724.3729000038,
+        "category": "direct_variable"
+      },
+      {
+        "stage": "retrieve",
+        "model": null,
+        "calls": 53,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.0008203125000000003,
+        "latency_ms": 237.38460007007234,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "guard_in",
+        "model": "presidio+regex",
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.0007578125,
+        "latency_ms": 1352.3122000333387,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "cache",
+        "model": null,
+        "calls": 9,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 5.46875e-05,
+        "latency_ms": 27.477299969177693,
+        "category": "local_estimate"
+      },
+      {
+        "stage": "cache_hit",
+        "model": "pgvector_semantic",
+        "calls": 5,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.0,
+        "latency_ms": 0.0,
+        "category": "non_billed_telemetry"
+      },
+      {
+        "stage": "ingest_alloc",
+        "model": null,
+        "calls": 58,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.0,
+        "latency_ms": 0.0,
+        "category": "amortized_ingest"
+      },
+      {
+        "stage": "slot",
+        "model": "regex",
+        "calls": 57,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "cost_inr": 0.0,
+        "latency_ms": 73.60260005225427,
+        "category": "non_billed_telemetry"
+      }
+    ]
+  },
+  "one_time_ingestion": [
+    {
+      "domain": "leave",
+      "policy_version": "1.0",
+      "direct_inr": 0.0,
+      "local_estimate_inr": 9.786069999972824e-05,
+      "total_incl_local_inr": 9.786069999972824e-05,
+      "expected_lifetime_queries": 50000,
+      "amortized_direct_per_query_inr": 0.0,
+      "amortized_local_per_query_inr": 1.9572139999945647e-09,
+      "amortized_for_all_in_per_query_inr": 0.0,
+      "infra_includes_local_compute": true,
+      "stages": [
+        {
+          "stage": "ingest_embed",
+          "model": "local-bge-small",
+          "in_tokens": 362,
+          "out_tokens": 0,
+          "direct_inr": 0.0,
+          "local_estimate_inr": 9.786069999972824e-05,
+          "category": "one_time_ingest_local",
+          "ts": "2026-12-08T05:38:37.613463+00:00"
+        }
+      ]
+    },
+    {
+      "domain": "reimbursement",
+      "policy_version": "1.0",
+      "direct_inr": 0.0,
+      "local_estimate_inr": 0.004203125,
+      "total_incl_local_inr": 0.004203125,
+      "expected_lifetime_queries": 50000,
+      "amortized_direct_per_query_inr": 0.0,
+      "amortized_local_per_query_inr": 8.40625e-08,
+      "amortized_for_all_in_per_query_inr": 0.0,
+      "infra_includes_local_compute": true,
+      "stages": [
+        {
+          "stage": "ingest_embed",
+          "model": "local-bge-small",
+          "in_tokens": 1009,
+          "out_tokens": 0,
+          "direct_inr": 0.0,
+          "local_estimate_inr": 0.0039296875,
+          "category": "one_time_ingest_local",
+          "ts": "2026-12-13T15:32:11.793245+00:00"
+        },
+        {
+          "stage": "ingest_prewarm",
+          "model": "local-bge-small",
+          "in_tokens": 106,
+          "out_tokens": 0,
+          "direct_inr": 0.0,
+          "local_estimate_inr": 0.0002734375,
+          "category": "one_time_ingest_local",
+          "ts": "2026-12-13T15:33:27.896571+00:00"
+        }
+      ]
+    },
+    {
+      "domain": "reimbursement",
+      "policy_version": "1.1",
+      "direct_inr": 0.55751925,
+      "local_estimate_inr": 0.00484375,
+      "total_incl_local_inr": 0.5623630000000001,
+      "expected_lifetime_queries": 50000,
+      "amortized_direct_per_query_inr": 1.1150385e-05,
+      "amortized_local_per_query_inr": 9.6875e-08,
+      "amortized_for_all_in_per_query_inr": 1.1150385e-05,
+      "infra_includes_local_compute": true,
+      "stages": [
+        {
+          "stage": "ingest_embed",
+          "model": "local-bge-small",
+          "in_tokens": 1205,
+          "out_tokens": 0,
+          "direct_inr": 0.0,
+          "local_estimate_inr": 0.0040859375,
+          "category": "one_time_ingest_local",
+          "ts": "2026-12-13T17:02:07.198951+00:00"
+        },
+        {
+          "stage": "ingest_faqs",
+          "model": "groq/openai/gpt-oss-120b",
+          "in_tokens": 1419,
+          "out_tokens": 1977,
+          "direct_inr": 0.11891925,
+          "local_estimate_inr": 0.0,
+          "category": "one_time_ingest_direct",
+          "ts": "2026-12-13T17:03:44.415047+00:00"
+        },
+        {
+          "stage": "ingest_prewarm",
+          "model": "local-bge-small",
+          "in_tokens": 125,
+          "out_tokens": 0,
+          "direct_inr": 0.0,
+          "local_estimate_inr": 0.0007578125,
+          "category": "one_time_ingest_local",
+          "ts": "2026-12-13T17:03:45.610633+00:00"
+        },
+        {
+          "stage": "ingest_rules",
+          "model": "groq/openai/gpt-oss-120b",
+          "in_tokens": 3844,
+          "out_tokens": 7639,
+          "direct_inr": 0.4386,
+          "local_estimate_inr": 0.0,
+          "category": "one_time_ingest_direct",
+          "ts": "2026-12-13T17:02:53.890108+00:00"
+        }
+      ]
+    }
+  ]
+}

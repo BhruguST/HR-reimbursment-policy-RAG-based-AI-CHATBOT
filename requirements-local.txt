@@ -1,0 +1,21 @@
+# Full local stack (Docker Postgres+pgvector, Redis, local BGE embeddings/reranker, Presidio, eval, charts)
+-r requirements.txt
+uvicorn[standard]
+pymupdf
+numpy
+langchain-text-splitters
+psycopg[binary]
+pgvector
+redis
+sentence-transformers
+litellm
+tiktoken
+presidio-analyzer
+presidio-anonymizer
+spacy
+langfuse
+ragas
+pytest
+pandas
+matplotlib
+streamlit

@@ -4,9 +4,21 @@ version = "0.1.0"
 description = "Cost-Efficient AI-Powered HR Assistant (CODERED'26 Galent PS-01)"
 readme = "README.md"
 requires-python = ">=3.11"
+# Lightweight production dependencies installed by Vercel serverless builds (~65 MB total)
 dependencies = [
-    "fastapi>=0.165.2",
-    "httpx>=0.29.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "pydantic>=2.10.0",
+    "pypdf>=5.0.0",
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.20",
+    "pyyaml>=6.0.2",
+    "uvicorn>=0.30.0",
+]
+
+# Full local Docker + PyTorch + BGE + Presidio + Eval dependencies (installed automatically by `uv sync` locally)
+[dependency-groups]
+dev = [
     "langchain-text-splitters>=1.2.0",
     "langfuse>=5.3.0",
     "litellm>=1.112.2",
@@ -17,11 +29,8 @@ dependencies = [
     "presidio-analyzer>=2.2.362",
     "presidio-anonymizer>=2.2.366",
     "psycopg[binary]>=3.3.9",
-    "pydantic>=2.14.4",
     "pymupdf>=2.2",
     "pytest>=9.2.0",
-    "python-dotenv>=1.2.4",
-    "pyyaml>=6.0.4",
     "ragas>=0.4.4",
     "redis>=8.2.0",
     "sentence-transformers>=6.3.0",
