@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 reports/.judge_cache.json
 *.egg-info/
+*.zip
